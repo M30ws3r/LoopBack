@@ -1,0 +1,16 @@
+# Keep this file ASCII-only: pip on Korean Windows reads it as cp949.
+fastapi>=0.115,<1.0
+uvicorn[standard]>=0.30,<1.0
+pydantic>=2.7,<3.0
+bcrypt>=4.1,<6.0
+cryptography>=43,<52
+nh3>=0.2.17,<1.0
+# Agent (Deep Agents makes the core judgment; Gemini by default)
+deepagents>=0.7.50,<0.8
+langchain>=1.7,<2.0
+langgraph>=1.3,<2.0
+langchain-google-genai>=4.6,<5.0
+# Other providers (optional): langchain-anthropic, langchain-openai
+# Tests
+pytest>=8
+httpx>=0.27

@@ -1,0 +1,13 @@
+{
+  "name": "LoopBack — 도안 정정 작업 복구",
+  "short_name": "LoopBack",
+  "lang": "ko",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#EDF1F0",
+  "theme_color": "#18263A",
+  "icons": [
+    { "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}

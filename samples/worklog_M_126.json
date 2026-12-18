@@ -1,0 +1,23 @@
+{
+  "pattern_id": "bomgyeol-raglan",
+  "based_on_version": "1.0",
+  "size": "M",
+  "progress": {
+    "back": 126,
+    "front": 0
+  },
+  "modifications": [],
+  "measurements": [],
+  "lifelines": [
+    {
+      "piece_id": "back",
+      "row": 80
+    }
+  ],
+  "preferences": {
+    "strategy": "preserve",
+    "tolerance_cm": 1.0,
+    "stitches_per_minute": 25
+  },
+  "processed_revisions": []
+}

@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#18263A">
+  <title>LoopBack — 도안 정정 작업 복구</title>
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <header class="bar">
+    <a class="mark" href="/" aria-label="LoopBack 홈">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M6 22c0-8 6-14 12-14s8 4 8 7-3 6-7 6-6-3-6-6" /></svg>
+      LoopBack
+    </a>
+    <div class="who" id="who" hidden>
+      <span id="who-name"></span>
+      <button class="link" id="logout" type="button">로그아웃</button>
+    </div>
+  </header>
+
+  <!-- 로그인 / 가입 -->
+  <main id="auth" class="auth" hidden>
+    <section class="auth-copy">
+      <h1>도안이 바뀌어도<br>떠 놓은 단은 지킵니다</h1>
+      <p>정정본이 도착하면 내 사이즈와 진행 단수에 맞춰 어디까지 영향을 받았는지, 풀지 않고 이어갈 수 있는지 계산해 드려요.</p>
+    </section>
+    <form id="auth-form" class="auth-form" novalidate>
+      <div class="seg" role="tablist">
+        <button type="button" role="tab" aria-selected="true" data-mode="login">로그인</button>
+        <button type="button" role="tab" aria-selected="false" data-mode="register">가입하기</button>
+      </div>
+      <label class="field" id="name-field" hidden>이름
+        <input name="display_name" autocomplete="nickname" maxlength="40">
+      </label>
+      <label class="field">이메일
+        <input name="email" type="email" autocomplete="username" required maxlength="254">
+      </label>
+      <label class="field">비밀번호
+        <input name="password" type="password" autocomplete="current-password" required minlength="10" maxlength="72">
+        <small id="pw-hint" hidden>10자 이상</small>
+      </label>
+      <p class="error" id="auth-error" role="alert"></p>
+      <button class="primary" type="submit" id="auth-submit">로그인</button>
+    </form>
+  </main>
+
+  <!-- 작업 화면 -->
+  <main id="app" class="app" hidden>
+    <aside class="side">
+      <h2>내 작업</h2>
+      <ul id="projects" class="projects"></ul>
+      <button class="ghost" id="load-demo" type="button">예시 작업 불러오기</button>
+    </aside>
+
+    <section class="work" id="work">
+      <div class="empty" id="empty">
+        <p>왼쪽에서 작업을 고르거나, 예시 작업(봄결 래글런 M 사이즈, 뒤판 126단)을 불러와 보세요.</p>
+      </div>
+
+      <div id="project" hidden>
+        <header class="proj-head">
+          <h1 id="proj-title"></h1>
+          <p id="proj-meta" class="meta"></p>
+          <ul id="proj-progress" class="progress"></ul>
+        </header>
+
+        <section class="intake" aria-labelledby="intake-h">
+          <h2 id="intake-h">정정본 확인하기</h2>
+          <div class="seg" role="tablist" id="intake-tabs">
+            <button type="button" role="tab" aria-selected="true" data-tab="sample">예시 정정본</button>
+            <button type="button" role="tab" aria-selected="false" data-tab="text">정정 공지 붙여넣기</button>
+            <button type="button" role="tab" aria-selected="false" data-tab="file">도안 파일</button>
+          </div>
+          <div class="tab" data-panel="sample">
+            <select id="sample-select" aria-label="예시 정정본"></select>
+            <button class="primary" id="run-sample" type="button">영향 분석하기</button>
+          </div>
+          <div class="tab" data-panel="text" hidden>
+            <textarea id="errata-text" rows="3" maxlength="4000"
+              placeholder="예: [정정] M 사이즈 84단 2코 → 4코 줄이기로 수정합니다."></textarea>
+            <button class="primary" id="parse-text" type="button">정정 공지 분석하기</button>
+            <div id="parsed" class="parsed" hidden>
+              <p>이렇게 읽었어요. 맞으면 분석을 시작하세요.</p>
+              <ul id="parsed-list"></ul>
+              <button class="primary" id="run-parsed" type="button">이 내용으로 분석하기</button>
+            </div>
+          </div>
+          <div class="tab" data-panel="file" hidden>
+            <input id="rev-file" type="file" accept="application/json,.json" aria-label="수정 도안 JSON 파일">
+            <button class="primary" id="run-file" type="button">영향 분석하기</button>
+          </div>
+          <p class="error" id="intake-error" role="alert"></p>
+        </section>
+
+        <section id="result" class="result" hidden aria-live="polite"></section>
+      </div>
+    </section>
+  </main>
+
+  <template id="t-piece">
+    <article class="piece">
+      <div class="column-wrap"><svg class="column" role="img"></svg></div>
+      <div class="piece-body">
+        <h3 class="piece-name"></h3>
+        <dl class="facts"></dl>
+        <h4>복구 방법</h4>
+        <ol class="options"></ol>
+        <h4>확인할 것</h4>
+        <ul class="checklist"></ul>
+      </div>
+    </article>
+  </template>
+</body>
+</html>

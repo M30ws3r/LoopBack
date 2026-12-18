@@ -1,0 +1,149 @@
+{
+  "pattern_id": "bomgyeol-raglan",
+  "title": "봄결 래글런 풀오버",
+  "designer": "가상 디자이너 실타래공방",
+  "version": "1.1-L",
+  "construction": "flat",
+  "sizes": [
+    "S",
+    "M",
+    "L"
+  ],
+  "gauge": {
+    "stitches_per_10cm": 22,
+    "rows_per_10cm": 30
+  },
+  "changelog": "L 사이즈 84단 감소 코 수 정정 (2코 → 3코)",
+  "pieces": [
+    {
+      "piece_id": "back",
+      "name": "뒤판",
+      "cast_on": {
+        "S": 90,
+        "M": 100,
+        "L": 110
+      },
+      "total_rows": {
+        "S": 150,
+        "M": 160,
+        "L": 170
+      },
+      "rules": [
+        {
+          "id": "waist",
+          "start_row": 30,
+          "end_row": 60,
+          "every": 10,
+          "op": "dec",
+          "value": 2,
+          "note": "허리 라인: 10단마다 양 끝 1코씩 줄이기"
+        },
+        {
+          "id": "r84",
+          "start_row": 84,
+          "op": "dec",
+          "value": {
+            "S": 2,
+            "M": 2,
+            "L": 3
+          },
+          "note": "진동 시작 전 2코 줄이기"
+        },
+        {
+          "id": "armhole",
+          "start_row": 100,
+          "end_row": 120,
+          "every": 4,
+          "op": "dec",
+          "value": 2,
+          "note": "진동: 4단마다 2코 줄이기"
+        },
+        {
+          "id": "r140",
+          "start_row": 140,
+          "op": "to",
+          "value": {
+            "S": 64,
+            "M": 72,
+            "L": 80
+          },
+          "note": "어깨 전 균등하게 맞추기"
+        },
+        {
+          "id": "shoulder",
+          "start_row": 150,
+          "end_row": 168,
+          "every": 2,
+          "op": "dec",
+          "value": 4,
+          "note": "어깨 경사"
+        }
+      ]
+    },
+    {
+      "piece_id": "front",
+      "name": "앞판",
+      "cast_on": {
+        "S": 90,
+        "M": 100,
+        "L": 110
+      },
+      "total_rows": {
+        "S": 150,
+        "M": 160,
+        "L": 170
+      },
+      "rules": [
+        {
+          "id": "waist",
+          "start_row": 30,
+          "end_row": 60,
+          "every": 10,
+          "op": "dec",
+          "value": 2,
+          "note": "허리 라인: 10단마다 양 끝 1코씩 줄이기"
+        },
+        {
+          "id": "r84",
+          "start_row": 84,
+          "op": "dec",
+          "value": {
+            "S": 2,
+            "M": 2,
+            "L": 3
+          },
+          "note": "진동 시작 전 2코 줄이기"
+        },
+        {
+          "id": "armhole",
+          "start_row": 100,
+          "end_row": 120,
+          "every": 4,
+          "op": "dec",
+          "value": 2,
+          "note": "진동: 4단마다 2코 줄이기"
+        },
+        {
+          "id": "r140",
+          "start_row": 140,
+          "op": "to",
+          "value": {
+            "S": 64,
+            "M": 72,
+            "L": 80
+          },
+          "note": "어깨 전 균등하게 맞추기"
+        },
+        {
+          "id": "shoulder",
+          "start_row": 150,
+          "end_row": 168,
+          "every": 2,
+          "op": "dec",
+          "value": 4,
+          "note": "어깨 경사"
+        }
+      ]
+    }
+  ]
+}
