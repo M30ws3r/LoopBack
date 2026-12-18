@@ -73,6 +73,8 @@ def lines_for(p: Pattern, piece, stale: dict | None = None) -> list[str]:
         else:
             text = f"{r.start_row}단부터 {end}단까지 {r.every}단마다 {sml(val, S)}코씩 {what}."
             after = end
+            if end > min(piece.total_rows.values()):
+                text += " (총 단수가 더 적은 사이즈는 마지막 단까지만 합니다.)"
         if r.note:
             text += f" ({r.note.split(':')[0].split(' (')[0]})"
         if r.op != "to" and after < min(piece.total_rows.values()):
