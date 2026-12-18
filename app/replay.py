@@ -76,6 +76,28 @@ def to_markdown(rec: dict, title: str, expect: str) -> str:
     return "\n".join(lines) + "\n"
 
 
+def is_quota_error(e: Exception) -> bool:
+    text = f"{type(e).__name__} {e}"
+    return "RateLimit" in text or "RESOURCE_EXHAUSTED" in text or " 429" in text
+
+
+def collect_records(runs_root: Path) -> dict[str, tuple[Path, dict]]:
+    """runs/ 아래 모든 실행 폴더에서, 시나리오마다 실제 LLM 으로 끝까지 돈 가장 최근 기록을 고른다."""
+    best: dict[str, tuple[Path, dict]] = {}
+    for d in sorted(p for p in runs_root.glob("*") if p.is_dir() and not p.name.startswith("submission")):
+        for f in d.glob("*.json"):
+            try:
+                rec = json.loads(f.read_text(encoding="utf-8"))
+            except (OSError, ValueError):
+                continue
+            if not isinstance(rec, dict) or "final" not in rec or "dry-run" in str(rec.get("model", "")):
+                continue
+            sid = rec.get("scenario_id") or f.stem
+            if sid not in best or f.stat().st_mtime > best[sid][0].stat().st_mtime:
+                best[sid] = (f, rec)
+    return best
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description="LoopBack 시나리오 재생")
     ap.add_argument("--only", nargs="*", help="시나리오 ID 앞부분 (예: 01 06)")
@@ -84,6 +106,8 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--interactive", action="store_true", help="승인 요청을 터미널에서 직접 응답")
     ap.add_argument("--out", default=None, help="기록 폴더 (기본 runs/<시각>)")
     ap.add_argument("--pause", type=float, default=0, help="시나리오 사이 대기 초 (Gemini 무료 등급이면 20 권장)")
+    ap.add_argument("--skip-done", action="store_true",
+                    help="이미 실제 LLM 기록이 있는 시나리오는 건너뜀 (하루 사용량 한도가 있을 때 이어서 실행)")
     args = ap.parse_args(argv)
 
     load_dotenv()
@@ -107,10 +131,19 @@ def main(argv: list[str] | None = None) -> int:
     scenarios = json.loads((ROOT / "events" / "scenarios.json").read_text(encoding="utf-8"))
     if args.only:
         scenarios = [s for s in scenarios if any(s["id"].startswith(o) for o in args.only)]
+    if args.skip_done and not args.dry_run:
+        done = collect_records(ROOT / "runs")
+        skipped = [s["id"] for s in scenarios if s["id"] in done]
+        scenarios = [s for s in scenarios if s["id"] not in done]
+        if skipped:
+            print(f"이미 기록이 있어 건너뜀: {', '.join(skipped)}")
+        if not scenarios:
+            print("모든 시나리오의 실제 실행 기록이 있습니다.")
+            return 0
     out = Path(args.out) if args.out else ROOT / "runs" / time.strftime("%Y%m%d-%H%M%S")
     out.mkdir(parents=True, exist_ok=True)
 
-    rows = []
+    rows, quota_fail = [], 0
     for i, s in enumerate(scenarios):
         if i and args.pause:
             time.sleep(args.pause)
@@ -128,7 +161,15 @@ def main(argv: list[str] | None = None) -> int:
         except Exception as e:  # noqa: BLE001 — 한 시나리오 실패가 전체를 멈추지 않게
             print(f"  실패: {type(e).__name__}: {str(e)[:200]}", flush=True)
             rows.append((s["id"], s["expect"], "ERROR", "-", "-", "-"))
+            quota_fail = quota_fail + 1 if is_quota_error(e) else 0
+            if quota_fail >= 2:
+                left = [x["id"].split("_")[0] for x in scenarios[i + 1:]]
+                print("\n사용량 한도에 연속 2번 걸려 멈춥니다. 하루 한도는 미국 태평양 시간 자정(한국 오후 5시)에 풀립니다.")
+                print("이어서 실행: python -m app.replay --pause 20 --skip-done"
+                      + (f"   (남은 시나리오: {' '.join(left)})" if left else ""))
+                break
             continue
+        quota_fail = 0
         (out / f"{s['id']}.json").write_text(json.dumps(rec, ensure_ascii=False, indent=2), encoding="utf-8")
         (out / f"{s['id']}.md").write_text(to_markdown(rec, s["title"], s["expect"]), encoding="utf-8")
         f, chk = rec["final"], rec["server_check"]
