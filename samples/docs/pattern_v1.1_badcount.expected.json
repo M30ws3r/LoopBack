@@ -1,0 +1,228 @@
+{
+  "document_type": "written_rows",
+  "craft": "knitting",
+  "title": "봄결 래글런 풀오버",
+  "designer": "가상 디자이너 실타래공방",
+  "version": "1.1",
+  "sizes": [
+    "S",
+    "M",
+    "L"
+  ],
+  "stitches_per_10cm": 22.0,
+  "rows_per_10cm": 30.0,
+  "changelog": "M 사이즈 84단 줄이기 코 수 오류를 바로잡았습니다: 2코 → 4코 (뒤판·앞판 공통).",
+  "pieces": [
+    {
+      "piece_id": "back",
+      "name": "뒤판",
+      "same_as": null,
+      "cast_on": [
+        {
+          "size": "S",
+          "value": 90
+        },
+        {
+          "size": "M",
+          "value": 100
+        },
+        {
+          "size": "L",
+          "value": 110
+        }
+      ],
+      "total_rows": [
+        {
+          "size": "S",
+          "value": 150
+        },
+        {
+          "size": "M",
+          "value": 160
+        },
+        {
+          "size": "L",
+          "value": 170
+        }
+      ],
+      "rules": [
+        {
+          "start_row": 30,
+          "end_row": 60,
+          "every": 10,
+          "op": "dec",
+          "values": [
+            {
+              "size": "S",
+              "value": 2
+            },
+            {
+              "size": "M",
+              "value": 2
+            },
+            {
+              "size": "L",
+              "value": 2
+            }
+          ],
+          "note": null,
+          "source_quote": "30단"
+        },
+        {
+          "start_row": 84,
+          "end_row": null,
+          "every": 1,
+          "op": "dec",
+          "values": [
+            {
+              "size": "S",
+              "value": 2
+            },
+            {
+              "size": "M",
+              "value": 4
+            },
+            {
+              "size": "L",
+              "value": 2
+            }
+          ],
+          "note": null,
+          "source_quote": "84단"
+        },
+        {
+          "start_row": 100,
+          "end_row": 120,
+          "every": 4,
+          "op": "dec",
+          "values": [
+            {
+              "size": "S",
+              "value": 2
+            },
+            {
+              "size": "M",
+              "value": 2
+            },
+            {
+              "size": "L",
+              "value": 2
+            }
+          ],
+          "note": null,
+          "source_quote": "100단"
+        },
+        {
+          "start_row": 140,
+          "end_row": null,
+          "every": 1,
+          "op": "to",
+          "values": [
+            {
+              "size": "S",
+              "value": 64
+            },
+            {
+              "size": "M",
+              "value": 72
+            },
+            {
+              "size": "L",
+              "value": 80
+            }
+          ],
+          "note": null,
+          "source_quote": "140단"
+        },
+        {
+          "start_row": 150,
+          "end_row": 168,
+          "every": 2,
+          "op": "dec",
+          "values": [
+            {
+              "size": "S",
+              "value": 4
+            },
+            {
+              "size": "M",
+              "value": 4
+            },
+            {
+              "size": "L",
+              "value": 4
+            }
+          ],
+          "note": null,
+          "source_quote": "150단"
+        }
+      ],
+      "stated_counts": [
+        {
+          "row": 60,
+          "size": "S",
+          "stitches": 82,
+          "source_quote": "60단"
+        },
+        {
+          "row": 60,
+          "size": "M",
+          "stitches": 92,
+          "source_quote": "60단"
+        },
+        {
+          "row": 60,
+          "size": "L",
+          "stitches": 102,
+          "source_quote": "60단"
+        },
+        {
+          "row": 84,
+          "size": "S",
+          "stitches": 80,
+          "source_quote": "84단"
+        },
+        {
+          "row": 84,
+          "size": "M",
+          "stitches": 90,
+          "source_quote": "84단"
+        },
+        {
+          "row": 84,
+          "size": "L",
+          "stitches": 100,
+          "source_quote": "84단"
+        },
+        {
+          "row": 120,
+          "size": "S",
+          "stitches": 68,
+          "source_quote": "120단"
+        },
+        {
+          "row": 120,
+          "size": "M",
+          "stitches": 76,
+          "source_quote": "120단"
+        },
+        {
+          "row": 120,
+          "size": "L",
+          "stitches": 88,
+          "source_quote": "120단"
+        }
+      ]
+    },
+    {
+      "piece_id": "front",
+      "name": "앞판",
+      "same_as": "back",
+      "cast_on": [],
+      "total_rows": [],
+      "rules": [],
+      "stated_counts": []
+    }
+  ],
+  "uncertain": []
+}

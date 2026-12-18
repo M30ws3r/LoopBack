@@ -33,9 +33,56 @@ def model_name() -> str | None:
     return DEFAULT_MODEL if os.getenv("GOOGLE_API_KEY") else None
 
 
+_docs: dict[str, tuple[float, str, dict]] = {}   # document_id -> (시각, user_id, {filename, bytes, extraction})
+
+
+def keep_document(user_id: str, doc: dict) -> str:
+    """읽기·검산 결과만 30분 보관한다(원본 파일은 저장하지 않음)."""
+    import uuid
+
+    did = str(uuid.uuid4())
+    with _lock:
+        now = time.time()
+        for k in [k for k, (t, _, _) in _docs.items() if now - t > TTL_SECONDS]:
+            del _docs[k]
+        while len(_docs) >= MAX_PENDING:
+            del _docs[min(_docs, key=lambda k: _docs[k][0])]
+        _docs[did] = (now, user_id, doc)
+    return did
+
+
+def get_document(did: str, user_id: str) -> dict | None:
+    with _lock:
+        item = _docs.get(did)
+        return item[2] if item and item[1] == user_id and time.time() - item[0] <= TTL_SECONDS else None
+
+
+def extract(data: bytes, filename: str, current: Pattern, name: str):
+    """웹 업로드 문서 읽기. dry-run 이면 예시 도안 파일만 정답 초안으로 읽은 것처럼 한다."""
+    import hashlib
+    from pathlib import Path
+
+    from .agent.pattern_reader import DocumentError, extract_document, make_extractor, sniff_mime
+
+    sniff_mime(data)  # 형식·크기 검증 (DocumentError)
+    if name == "dry-run":
+        docs = Path(__file__).resolve().parent.parent / "samples" / "docs"
+        digest = hashlib.sha256(data).hexdigest()
+        for f in docs.iterdir():
+            if f.suffix in (".png", ".pdf", ".jpg") and hashlib.sha256(f.read_bytes()).hexdigest() == digest:
+                draft = docs / (f.stem + ".expected.json")
+                if draft.exists():
+                    return make_extractor(None, dry_run=True)(data, filename, current,
+                                                              {"dry_run_draft": f"samples/docs/{draft.name}"})
+        raise DocumentError("dry-run 모드에서는 samples/docs 의 예시 도안만 읽을 수 있습니다.")
+    return extract_document(data, filename, name, current)
+
+
 def build_case(pattern: Pattern, log: WorkLog, revision: Pattern | None, notice_text: str | None,
-               source: str, ledger: list[LedgerEntry]) -> Case:
-    if revision is not None:
+               source: str, ledger: list[LedgerEntry], document: dict | None = None) -> Case:
+    if document is not None:
+        ev = Event("pattern_document", source, now_iso(), document=document)
+    elif revision is not None:
         ev = Event("pattern_file", source, now_iso(), revision=revision)
     else:
         ev = Event("notice_text", source, now_iso(), text=notice_text)

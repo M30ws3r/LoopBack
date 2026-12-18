@@ -7,6 +7,7 @@ import pytest
 from app.agent.case import load_case
 from app.agent.deep import run_case
 from app.agent.dryrun import ScriptedPolicyModel
+from app.agent.pattern_reader import make_extractor
 from app.replay import scenario_approval
 from conftest import ROOT
 
@@ -15,12 +16,14 @@ EXPECT = {
     "01": ("intervene", "adopted"), "02": ("silent", "silent"), "03": ("silent", "silent"),
     "04": ("silent", "silent"), "05": ("notice", "notified"), "06": ("intervene", "approval_rejected"),
     "07": ("silent", "silent"), "08": ("hold", "hold"), "09": ("intervene", "adopted"),
+    "10": ("intervene", "adopted"), "11": ("hold", "hold"), "12": ("hold", "hold"),
 }
+DRY = make_extractor(None, dry_run=True)
 
 
 @pytest.mark.parametrize("s", SCENARIOS, ids=[s["id"] for s in SCENARIOS])
 def test_scenario(s):
-    case = load_case(ROOT, s)
+    case = load_case(ROOT, s, DRY)
     rec = run_case(case, model=ScriptedPolicyModel(), model_name="dry-run", approval_fn=scenario_approval(s),
                    scenario_id=s["id"])
     f = rec["final"]

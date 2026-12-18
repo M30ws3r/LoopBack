@@ -89,15 +89,20 @@ def main(argv: list[str] | None = None) -> int:
     load_dotenv()
     from .agent.deep import get_model, run_case
 
+    from .agent.pattern_reader import make_extractor
+
     if args.dry_run:
         from .agent.dryrun import NAME, ScriptedPolicyModel
         model_factory = lambda: (ScriptedPolicyModel(), NAME)  # noqa: E731
+        extractor = make_extractor(None, dry_run=True)
     else:
         name = args.model or os.getenv("LOOPBACK_LLM_MODEL")
         if (name or "google_genai").startswith("google_genai") and not os.getenv("GOOGLE_API_KEY"):
             print("GOOGLE_API_KEY 가 없습니다. .env 또는 .env.local 에 넣거나 --dry-run 으로 배선만 확인하세요.", file=sys.stderr)
             return 2
         model_factory = lambda: get_model(name)  # noqa: E731
+        from .agent.deep import DEFAULT_MODEL
+        extractor = make_extractor(name or DEFAULT_MODEL)
 
     scenarios = json.loads((ROOT / "events" / "scenarios.json").read_text(encoding="utf-8"))
     if args.only:
@@ -109,7 +114,12 @@ def main(argv: list[str] | None = None) -> int:
     for i, s in enumerate(scenarios):
         if i and args.pause:
             time.sleep(args.pause)
-        case = load_case(ROOT, s)
+        try:
+            case = load_case(ROOT, s, extractor)
+        except Exception as e:  # noqa: BLE001
+            print(f"  준비 실패: {type(e).__name__}: {str(e)[:200]}", flush=True)
+            rows.append((s["id"], s["expect"], "ERROR", "-", "-", "-"))
+            continue
         model, model_name = model_factory()
         approval = interactive_approval if args.interactive else scenario_approval(s)
         print(f"▶ {s['id']} {s['title']}", flush=True)

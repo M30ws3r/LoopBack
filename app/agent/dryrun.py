@@ -35,6 +35,12 @@ class ScriptedPolicyModel(BaseChatModel):
         ev = json.loads(seen["read_incoming_event"].removeprefix("<external_data>").removesuffix("</external_data>"))
         if ev["kind"] == "notice_text" and "parse_errata_notice" not in seen:
             return ChatResult(generations=[ChatGeneration(message=_call("parse_errata_notice", {}))])
+        if ev["kind"] == "pattern_document" and "read_extraction_report" not in seen:
+            return ChatResult(generations=[ChatGeneration(message=_call("read_extraction_report", {}))])
+        if "read_extraction_report" in seen and '"ok": false' in seen["read_extraction_report"]:
+            code = "UNSUPPORTED_DOCUMENT" if "UNSUPPORTED_DOCUMENT" in seen["read_extraction_report"] else "EXTRACTION_UNCERTAIN"
+            return self._verdict("hold", code, "도안 문서를 확인할 수 없어 보류합니다.",
+                                 [("read_extraction_report", '"ok": false')])
         if "parse_errata_notice" in seen and "확인 불가" in seen["parse_errata_notice"]:
             return self._verdict("hold", "UNPARSEABLE_NOTICE", "정정 공지에 사이즈·단·코 수가 없어 확인 불가입니다.",
                                  [("parse_errata_notice", "확인 불가")])

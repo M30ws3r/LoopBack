@@ -168,12 +168,57 @@ async function parseText(button) {
 
 async function runFile(button) {
   const file = $("#rev-file").files[0];
-  if (!file) { $("#intake-error").textContent = "수정 도안 JSON 파일을 골라 주세요."; return; }
-  if (file.size > 200 * 1024) { $("#intake-error").textContent = "200KB 이하 파일만 올릴 수 있습니다."; return; }
-  let revision;
-  try { revision = JSON.parse(await file.text()); }
-  catch { $("#intake-error").textContent = "JSON 형식이 아닙니다. 도안 파일을 확인해 주세요."; return; }
-  analyze({ revision, source: `올린 파일 ${file.name}` }, button);
+  $("#intake-error").textContent = "";
+  if (!file) { $("#intake-error").textContent = "도안 파일을 골라 주세요."; return; }
+  const isJson = file.type === "application/json" || file.name.toLowerCase().endsWith(".json");
+  if (isJson) {
+    if (file.size > 200 * 1024) { $("#intake-error").textContent = "JSON 은 200KB 이하만 올릴 수 있습니다."; return; }
+    let revision;
+    try { revision = JSON.parse(await file.text()); }
+    catch { $("#intake-error").textContent = "JSON 형식이 아닙니다. 도안 파일을 확인해 주세요."; return; }
+    analyze({ revision, source: `올린 파일 ${file.name}` }, button);
+    return;
+  }
+  if (file.size > 10 * 1024 * 1024) { $("#intake-error").textContent = "10MB 이하 파일만 올릴 수 있습니다."; return; }
+  button.disabled = true;
+  const label = button.textContent;
+  button.textContent = "도안을 읽는 중…";
+  try {
+    const res = await fetch(`/api/projects/${current.id}/documents`, {
+      method: "POST", credentials: "same-origin", body: file,
+      headers: { "Content-Type": "application/octet-stream", "X-CSRF-Token": csrf,
+                 "X-Filename": encodeURIComponent(file.name.slice(0, 120)) },
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new ApiError(data.error || "도안을 읽지 못했습니다.", res.status);
+    renderDocument(data, file.name);
+  } catch (err) {
+    $("#intake-error").textContent = err.message;
+  } finally {
+    button.disabled = false;
+    button.textContent = label;
+  }
+}
+
+// 읽은 도안을 사용자가 먼저 확인한다 (사람 확인 없이 분석으로 넘어가지 않음)
+function renderDocument(data, name) {
+  const box = $("#doc-preview");
+  const ex = data.extraction;
+  const kids = [el("p", {}, el("b", { text: data.ok ? "검산 통과" : "확인 필요" }), ` — ${data.summary}`)];
+  if (ex.pattern) {
+    const p = ex.pattern;
+    kids.push(el("p", { class: "meta", text: `${p.title} v${p.version}, 사이즈 ${p.sizes.join(" / ")}${p.changelog ? `, 정오표: ${p.changelog}` : ""}` }));
+    kids.push(el("ul", {}, ...p.pieces.map((pc) =>
+      el("li", { text: `${pc.name}: 시작코 ${p.sizes.map((s) => pc.cast_on[s]).join("/")}, 지시 ${pc.rules.length}개, 총 ${p.sizes.map((s) => pc.total_rows[s]).join("/")}단` }))));
+  }
+  for (const m of ex.mismatches || []) {
+    kids.push(el("p", { class: "error", text: `${m.piece} ${m.row}단 ${m.size}: 문서에는 ${m.stated}코, 지시대로 계산하면 ${m.computed}코` }));
+  }
+  const btn = el("button", { class: "primary", type: "button", text: data.ok ? "이 도안으로 분석하기" : "에이전트에게 판단 맡기기" });
+  btn.addEventListener("click", () => analyze({ document_id: data.document_id, source: `올린 도안 ${name}` }, btn));
+  kids.push(btn);
+  box.replaceChildren(...kids);
+  box.hidden = false;
 }
 
 // ------------------------------------------------------------------ 결과 렌더링

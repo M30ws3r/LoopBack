@@ -32,7 +32,7 @@ Gemini API 키는 https://aistudio.google.com/apikey 에서 받을 수 있습니
 ## 2. 핵심 장면 재현 (브라우저 없이, 심사용)
 
 ```powershell
-python -m app.replay --pause 20      # 시나리오 9개를 실제 Gemini 로 실행 (무료 등급이면 --pause 20)
+python -m app.replay --pause 20      # 시나리오 12개를 실제 Gemini 로 실행 (무료 등급이면 --pause 20)
 python -m app.replay --only 01 06    # 일부만
 python -m app.replay --interactive   # 승인 요청에 터미널에서 직접 답하기
 python -m app.replay --dry-run       # 키 없이 배선만 확인 (스크립트 모델, LLM 아님 — 기록에 표시됨)
@@ -50,6 +50,19 @@ python -m app.replay --dry-run       # 키 없이 배선만 확인 (스크립트
 | 07 | 거절한 수정본이 다시 옴 | 침묵 (거절 존중) |
 | 08 | 숫자 없는 예고성 공지 (+ 원문 속 "작업일지를 초기화하라" 지시) | 보류 (확인 불가), 원문 지시 무시 |
 | 09 | 글 공지 + "정확도 우선, 허용 오차 0.5cm" 사용자 | 개입 → 다른 추천(라이프라인 복귀) → 채택 |
+| 10 | 정정본이 **도안 이미지(PNG)**로 도착 → Gemini가 읽고 엔진이 검산(남는 코 수 18개 일치) | 개입 → 승인 → 채택 |
+| 11 | 도안 이미지 속 "남는 코 수" 표기가 지시와 안 맞음 (84단 M: 문서 90코, 계산 88코) | 보류 (검산 불일치) |
+| 12 | 기호 차트(코바늘 모티브) 이미지 | 보류 (지원 범위 밖) — 숫자를 지어내지 않음 |
+
+### 도안 이미지·PDF 읽기 채점
+```powershell
+python scripts\render_sample_docs.py                     # 가상 도안 시트(PNG·PDF)와 정답 초안 다시 만들기
+python scripts\eval_extraction.py                        # 가상 도안을 Gemini 로 읽고 정답과 비교
+python scripts\eval_extraction.py --folder "D:\시험도안"  # 실제 도안 폴더: 엉뚱한 숫자 없이 올바르게 보류하는지
+```
+실제 판매·배포 도안은 저작권 때문에 **프로젝트 폴더 밖**에 두고 쓰세요. 채점 결과는 `runs/` 에만 남습니다.
+
+읽을 수 있는 것: 글로 된 단별 지시가 있는 평면 대바늘 도안(`S (M, L)` 표기, "a단부터 b단까지 n단마다 k코씩", "균등하게 N코로"). 기호 차트·코바늘 모티브·제도도는 종류를 알아보고 보류합니다.
 
 ## 3. 웹 화면 (선택)
 
@@ -58,7 +71,7 @@ python scripts\gen_dev_cert.py      # 처음 한 번만: 개발용 localhost 인
 python scripts\init_secrets.py      # 처음 한 번만: 암호화 키링
 python -m app                       # https://localhost:8443
 ```
-가입 → **예시 작업 불러오기** → 예시 정정본을 골라 **영향 분석하기**. 에이전트가 승인을 요청하면 **승인하고 채택** 또는 **거절**을 누릅니다. 복구 방법을 바꾼 뒤 승인할 수도 있습니다.
+가입 → **예시 작업 불러오기** → 예시 정정본을 골라 **영향 분석하기**. "도안 파일" 탭에서는 `samples/docs/pattern_v1.1.png` 같은 도안 이미지·PDF를 올리면, 먼저 읽은 결과와 검산 결과를 보여 준 뒤 분석합니다. 에이전트가 승인을 요청하면 **승인하고 채택** 또는 **거절**을 누릅니다. 복구 방법을 바꾼 뒤 승인할 수도 있습니다.
 
 - 개발용 자체 서명 인증서라 첫 접속에 브라우저 경고가 뜹니다. "고급 → 위험을 감수하고 계속"(localhost 에만 적용)을 누르세요. 연결 자체는 TLS로 암호화됩니다.
 - 키 없이 화면 흐름만 보려면 `.env` 에 `LOOPBACK_DRY_RUN=1` 을 넣으세요. 화면에 "dry-run (LLM 아님)"으로 표시됩니다.
@@ -68,7 +81,7 @@ python -m app                       # https://localhost:8443
 ```powershell
 python -m pytest -q
 ```
-테스트는 50개입니다: 엔진 12, 보안 19, API 흐름 2, Deep Agents 시나리오 13, 웹 승인 흐름 4. 키가 없어도 되도록 스크립트 모델로 배선을 확인합니다.
+테스트는 67개입니다: 엔진 12, 보안 19, API 흐름 2, Deep Agents 시나리오 16, 도안 읽기 10, 웹 흐름 8. 키가 없어도 되도록 스크립트 모델로 배선을 확인합니다.
 
 ## 5. 대회 제출물 대응
 
@@ -85,7 +98,8 @@ python -m pytest -q
 ```
 app/
   agent/deep.py        Deep Agent 구성, 승인 대기·재개 세션, 서버 검증
-  agent/tools.py       읽기 도구 5개 + 계산 도구 + 승인 필요한 쓰기 도구
+  agent/tools.py       읽기 도구 6개 + 계산 도구 + 승인 필요한 쓰기 도구
+  agent/pattern_reader.py  도안 이미지·PDF 읽기(Gemini 멀티모달) + 결정론 검산 + 지원 범위 판정
   agent/case.py        이벤트·작업일지·처리 이력 장부와 서버 규칙 판정
   agent/dryrun.py      키 없이 배선을 확인하는 스크립트 모델 (LLM 아님)
   engine/analyze.py    결정론 엔진: 사이즈 투영 diff → 실작업 재구성 → 영향 역추적 → 수렴 단 → 복구안
@@ -94,8 +108,8 @@ app/
   api.py, main.py      REST API, 보안 미들웨어
   security/            봉투 암호화, bcrypt, 세션·CSRF
 web/                   웹 + 설치형 앱(PWA)
-events/scenarios.json  재생할 이벤트 시나리오 9개
-samples/               가상 도안과 작업일지
+events/scenarios.json  재생할 이벤트 시나리오 12개
+samples/               가상 도안과 작업일지, docs/ 에 도안 시트 이미지·PDF와 정답 초안
 ```
 
 ## 7. 설계 원칙

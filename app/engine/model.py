@@ -142,21 +142,25 @@ class Pattern(Strict):
         return next((p for p in self.pieces if p.piece_id == piece_id), None)
 
     def content_hash(self) -> str:
-        """지시 내용만으로 만든 해시. 파일명·버전 문자열·메모가 달라도
-        '실제 지시'가 같으면 같은 수정본으로 판단한다(동일 수정본 재수신 차단)."""
-        body = {
-            "pattern_id": self.pattern_id,
-            "sizes": self.sizes,
-            "pieces": [
-                {
-                    "piece_id": p.piece_id,
-                    "cast_on": p.cast_on,
-                    "total_rows": p.total_rows,
-                    "rules": [r.model_dump(exclude={"note", "id"}) for r in p.rules],
-                }
-                for p in self.pieces
-            ],
-        }
+        """실제 지시 내용만으로 만든 해시. 사이즈별로 펼친 단별 지시를 기준으로 하므로
+        파일명·버전 문자열·메모·규칙 표현 방식(모든 사이즈 공통 숫자 vs 사이즈별 숫자)이 달라도
+        실제 지시가 같으면 같은 수정본으로 판단한다(동일 수정본 재수신 차단, 사진으로 다시 온 경우 포함)."""
+        pieces = []
+        for p in sorted(self.pieces, key=lambda x: x.piece_id):
+            per_size = {}
+            for size in sorted(self.sizes):
+                rows: dict[str, list] = {}
+                for r in p.rules:
+                    v = r.value_for(size)
+                    if v is None:
+                        continue
+                    for row in r.rows():
+                        if row <= p.total_rows[size]:
+                            rows.setdefault(str(row), []).append([r.op, v])
+                per_size[size] = {"cast_on": p.cast_on[size], "total_rows": p.total_rows[size],
+                                  "rows": {k: sorted(v) for k, v in sorted(rows.items(), key=lambda kv: int(kv[0]))}}
+            pieces.append({"piece_id": p.piece_id, "sizes": per_size})
+        body = {"pattern_id": self.pattern_id, "pieces": pieces}
         raw = json.dumps(body, sort_keys=True, ensure_ascii=False, separators=(",", ":"))
         return hashlib.sha256(raw.encode()).hexdigest()
 

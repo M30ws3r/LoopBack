@@ -16,7 +16,7 @@ from .agent.case import LedgerEntry
 from .agent.graph import run_agent, template_message
 from .config import ROOT
 from .engine.analyze import reconcile_log
-from .engine.model import Pattern, WorkLog
+from .engine.model import Pattern, WorkLog, clean_text
 from .schemas import AdoptIn, AnalyzeIn, RejectIn, ErrataIn, Login, ProjectCreate, Register
 from .security.auth import (SESSION_COOKIE, RateLimiter, csrf_ok, hash_password, new_csrf,
                             new_session_token, token_hash, verify_password)
@@ -271,6 +271,11 @@ async def analyze_revision(pid: uuid.UUID, body: AnalyzeIn, request: Request, ct
     aid = str(uuid.uuid4())
     name = web_agent.model_name()
 
+    document = None
+    if body.document_id is not None:
+        document = web_agent.get_document(body.document_id, ctx.user_id)
+        if document is None:
+            raise HTTPException(404, "읽어 둔 도안 문서를 찾을 수 없습니다. 파일을 다시 올려 주세요.")
     if name is None:  # LLM 미설정: 결정론 엔진만으로 분석 (승인은 채택 버튼)
         if body.revision is None:
             raise HTTPException(422, "LLM 이 설정되지 않아 글 공지는 분석할 수 없습니다. 도안 파일이나 예시 정정본을 쓰세요.")
@@ -281,12 +286,14 @@ async def analyze_revision(pid: uuid.UUID, body: AnalyzeIn, request: Request, ct
         return {"analysis_id": aid, "report": rep, "message": state["message"], "message_source": "engine_only",
                 "decision": rep["decision"], "pending_approval": None, "agent": None, "parsed_edits": []}
 
-    case = web_agent.build_case(old, log, body.revision, body.notice_text, body.source, _ledger(ctx, str(pid)))
+    case = web_agent.build_case(old, log, body.revision, body.notice_text, body.source, _ledger(ctx, str(pid)),
+                                document)
     sess, req = await run_in_threadpool(web_agent.start, aid, ctx.user_id, case, name)
     rev = case.resolve()
     rep = case.report().to_dict() if case.report() else None
     decision = case.server_decision()[0]
-    rev_hash = rev.content_hash() if rev else hashlib.sha256((body.notice_text or "").encode()).hexdigest()
+    rev_hash = rev.content_hash() if rev else hashlib.sha256(
+        (body.notice_text or body.document_id or "").encode()).hexdigest()
     if req:  # 승인 대기
         _store_analysis(ctx, aid, str(pid), rev_hash, decision, rev,
                         {"report": rep, "record": None, "pending": req}, insert=True)
@@ -306,6 +313,29 @@ def _calls(sess) -> list[dict]:
     from .agent.deep import _tool_calls
 
     return _tool_calls(sess.result["messages"])
+
+
+@router.post("/projects/{pid}/documents")
+async def upload_document(pid: uuid.UUID, request: Request, ctx: Ctx = Depends(current_user)):
+    """도안 이미지·PDF 를 읽어 구조화하고 검산한다. 원본은 저장하지 않고, 읽은 결과만 30분 보관한다."""
+    from .agent.pattern_reader import DocumentError
+
+    if not analyze_limiter.allow(ctx.user_id):
+        raise HTTPException(429)
+    proj = _load_project(ctx, str(pid))
+    name = web_agent.model_name()
+    if name is None:
+        raise HTTPException(422, "도안 문서를 읽으려면 LLM(GOOGLE_API_KEY)이 필요합니다.")
+    data = await request.body()
+    from urllib.parse import unquote
+    filename = clean_text(unquote(request.headers.get("x-filename", "document"))[:200], 120) or "document"
+    try:
+        rep = await run_in_threadpool(web_agent.extract, data, filename, Pattern(**proj["pattern"]), name)
+    except DocumentError as e:
+        raise HTTPException(422, str(e))
+    doc = {"filename": filename, "bytes": len(data), "extraction": rep.to_dict()}
+    did = web_agent.keep_document(ctx.user_id, doc)
+    return {"document_id": did, "ok": rep.ok, "summary": rep.summary(), "extraction": rep.to_dict()}
 
 
 @router.post("/projects/{pid}/parse-errata")

@@ -29,11 +29,12 @@ class LedgerEntry:
 
 @dataclass
 class Event:
-    kind: Literal["pattern_file", "notice_text"]
+    kind: Literal["pattern_file", "notice_text", "pattern_document"]
     source: str                       # 예: "디자이너 이메일 첨부", "Ravelry 업데이트 알림"
     received_at: str
     revision: Pattern | None = None   # pattern_file 일 때
     text: str | None = None           # notice_text 일 때
+    document: dict | None = None      # pattern_document 일 때: 파일 이름·형식 + 추출·검산 보고서(ExtractionReport.to_dict)
 
 
 @dataclass
@@ -57,6 +58,10 @@ class Case:
             return self.resolved
         if self.event.kind == "pattern_file":
             self.resolved = self.event.revision
+        elif self.event.kind == "pattern_document":
+            rep = (self.event.document or {}).get("extraction") or {}
+            # 검산을 통과한 추출 결과만 수정 도안으로 쓴다. 실패하면 None → 보류
+            self.resolved = Pattern(**rep["pattern"]) if rep.get("ok") and rep.get("pattern") else None
         else:
             patches = parse_rule_based(self.event.text or "")
             if patches:
@@ -80,6 +85,15 @@ class Case:
 
     def _compute_decision(self) -> tuple[Decision, str, str]:
         rev = self.resolve()
+        if rev is None and self.event.kind == "pattern_document":
+            rep = (self.event.document or {}).get("extraction") or {}
+            from .pattern_reader import ExtractionReport
+            report = ExtractionReport(**rep) if rep else None
+            summary = report.summary() if report else "문서를 읽지 못했습니다."
+            if report and report.reason_code == "UNSUPPORTED_DOCUMENT":
+                return ("hold", "UNSUPPORTED_DOCUMENT", f"확인 불가로 보류합니다. {summary}")
+            return ("hold", "EXTRACTION_UNCERTAIN",
+                    f"도안 문서를 읽은 결과를 검산했지만 맞지 않아 보류합니다. {summary} 사용자가 원문을 확인한 뒤 다시 분석합니다.")
         if rev is None:
             return ("hold", "UNPARSEABLE_NOTICE",
                     "공지에 사이즈·단·코 수가 명시되지 않아 영향을 계산할 수 없습니다(확인 불가). 수정본이 올라오면 다시 확인합니다.")
@@ -119,7 +133,8 @@ def _load_json(root: Path, rel: str) -> dict:
     return json.loads((root / rel).read_text(encoding="utf-8"))
 
 
-def load_case(root: Path, scenario: dict) -> Case:
+def load_case(root: Path, scenario: dict, extractor=None) -> Case:
+    """extractor(data, filename, current, event) -> ExtractionReport. pattern_document 이벤트에만 쓴다."""
     current = Pattern(**_load_json(root, scenario["current_pattern"]))
     wl = _load_json(root, scenario["worklog"])
     for k, v in scenario.get("worklog_overrides", {}).items():
@@ -130,6 +145,14 @@ def load_case(root: Path, scenario: dict) -> Case:
         data = _load_json(root, ev["file"])
         data.update(ev.get("patch", {}))
         event = Event("pattern_file", ev["source"], ev["received_at"], revision=Pattern(**data))
+    elif ev["kind"] == "pattern_document":
+        path = root / ev["file"]
+        data = path.read_bytes()
+        if extractor is None:
+            raise ValueError("pattern_document 이벤트에는 extractor 가 필요합니다.")
+        rep = extractor(data, path.name, current, ev)
+        event = Event("pattern_document", ev["source"], ev["received_at"],
+                      document={"filename": path.name, "bytes": len(data), "extraction": rep.to_dict()})
     else:
         event = Event("notice_text", ev["source"], ev["received_at"], text=ev["text"])
     ledger = []

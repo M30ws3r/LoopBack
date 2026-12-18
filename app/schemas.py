@@ -60,9 +60,10 @@ class ProjectCreate(In):
 
 
 class AnalyzeIn(In):
-    """수정 도안 파일(revision) 또는 글 공지(notice_text) 중 하나."""
+    """수정 도안 파일(revision), 글 공지(notice_text), 읽어 둔 도안 문서(document_id) 중 하나."""
     revision: Pattern | None = None
     notice_text: str | None = Field(default=None, min_length=3, max_length=4000)
+    document_id: str | None = Field(default=None, pattern=r"^[0-9a-f-]{36}$")
     source: str = Field(default="사용자가 직접 올림", max_length=60)
 
     _t = field_validator("notice_text")(lambda cls, v: clean_text(v, 4000))
@@ -70,8 +71,8 @@ class AnalyzeIn(In):
 
     @model_validator(mode="after")
     def _one(self) -> "AnalyzeIn":
-        if (self.revision is None) == (self.notice_text is None):
-            raise ValueError("revision 또는 notice_text 중 하나만")
+        if sum(x is not None for x in (self.revision, self.notice_text, self.document_id)) != 1:
+            raise ValueError("revision, notice_text, document_id 중 하나만")
         return self
 
 

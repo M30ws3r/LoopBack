@@ -33,6 +33,9 @@ SYSTEM_PROMPT = """너는 LoopBack, 뜨개질하는 사용자의 개인 비서�
 진행 순서
 1. read_incoming_event, read_worklog, read_revision_ledger 로 원문과 이전 상태를 확인한다.
 2. 이벤트가 글 공지면 parse_errata_notice 를 쓴다. 결과가 '확인 불가'면 decision=hold.
+   이벤트가 도안 문서(이미지·PDF)면 read_extraction_report 로 읽기·검산 결과를 본다. ok 가 false 면
+   decision=hold 이다. reason_code 는 보고서의 reason_code 를 그대로 쓴다: EXTRACTION_UNCERTAIN(검산 불일치 —
+   어느 단·사이즈가 어떻게 안 맞는지 알린다) 또는 UNSUPPORTED_DOCUMENT(기호 차트·코바늘 모티브처럼 지원 범위 밖 — 어떤 종류인지 알린다).
 3. trace_impact 로 계산한다. 단 번호·코 수·시간 같은 숫자는 이 도구 결과에 있는 값만 쓴다.
 4. 판단 기준
    - 장부에 이번 수정본과 같은 내용 해시가 adopted/notified 면 silent (이미 알림), rejected 면 silent (사용자의 거절을 존중).
@@ -63,7 +66,7 @@ class Pick(BaseModel):
 class AgentVerdict(BaseModel):
     decision: Literal["intervene", "notice", "silent", "hold"]
     reason_code: str = Field(description="예: PAST_IMPACT, FUTURE_ONLY, DUPLICATE_REVISION, OTHER_SIZE_ONLY, OTHER_PATTERN, "
-                                         "ALREADY_APPLIED, ALREADY_NOTIFIED, USER_REJECTED_BEFORE, UNPARSEABLE_NOTICE")
+                                         "ALREADY_APPLIED, ALREADY_NOTIFIED, USER_REJECTED_BEFORE, UNPARSEABLE_NOTICE, EXTRACTION_UNCERTAIN, UNSUPPORTED_DOCUMENT")
     user_message: str
     recommended: list[Pick] = Field(default_factory=list)
     evidence: list[Evidence] = Field(default_factory=list)
@@ -194,7 +197,11 @@ def run_case(case: Case, model=None, model_name: str | None = None,
 def _event_summary(case: Case) -> dict:
     ev = case.event
     d = {"kind": ev.kind, "source": ev.source, "received_at": ev.received_at}
-    if ev.revision is not None:
+    if ev.document is not None:
+        rep = ev.document.get("extraction") or {}
+        d.update(filename=ev.document.get("filename"), bytes=ev.document.get("bytes"),
+                 extraction={k: rep.get(k) for k in ("ok", "model", "checked_counts", "mismatches", "errors", "uncertain")})
+    elif ev.revision is not None:
         d.update(pattern_id=ev.revision.pattern_id, version=ev.revision.version,
                  changelog=ev.revision.changelog, content_hash=ev.revision.content_hash()[:16])
     else:

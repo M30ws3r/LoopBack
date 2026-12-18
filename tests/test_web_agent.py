@@ -68,3 +68,52 @@ def test_other_users_pending_session_cannot_be_approved(agent_client):
     H2, _ = setup(c, "attacker2@example.test")
     assert c.post(f"/api/projects/{pid}/analyses/{r['analysis_id']}/adopt", headers=H2,
                   json={"choices": {}}).status_code == 404
+
+
+def test_document_upload_flow(agent_client):
+    from conftest import ROOT
+    c = agent_client
+    H, pid = setup(c, "doc1@example.test")
+    png = (ROOT / "samples/docs/pattern_v1.1.png").read_bytes()
+    r = c.post(f"/api/projects/{pid}/documents", headers={**H, "Content-Type": "application/octet-stream",
+                                                           "X-Filename": "pattern_v1.1.png"}, content=png).json()
+    assert r["ok"] and r["extraction"]["checked_counts"] == 18
+    a = c.post(f"/api/projects/{pid}/analyze", headers=H, json={"document_id": r["document_id"]}).json()
+    assert a["decision"] == "intervene" and a["pending_approval"]
+
+
+def test_document_upload_rejects_non_image_and_bad_count_holds(agent_client):
+    from conftest import ROOT
+    c = agent_client
+    H, pid = setup(c, "doc2@example.test")
+    bad = c.post(f"/api/projects/{pid}/documents", headers={**H, "Content-Type": "application/octet-stream"},
+                 content=b"<svg onload=alert(1)>")
+    assert bad.status_code == 422 and "<svg" not in bad.text
+    png = (ROOT / "samples/docs/pattern_v1.1_badcount.png").read_bytes()
+    r = c.post(f"/api/projects/{pid}/documents", headers={**H, "Content-Type": "application/octet-stream"},
+               content=png).json()
+    assert not r["ok"]
+    a = c.post(f"/api/projects/{pid}/analyze", headers=H, json={"document_id": r["document_id"]}).json()
+    assert a["decision"] == "hold"
+
+
+def test_other_users_document_id_is_not_usable(agent_client):
+    from conftest import ROOT
+    c = agent_client
+    H, pid = setup(c, "doc3@example.test")
+    png = (ROOT / "samples/docs/pattern_v1.1.png").read_bytes()
+    did = c.post(f"/api/projects/{pid}/documents", headers={**H, "Content-Type": "application/octet-stream"},
+                 content=png).json()["document_id"]
+    c.cookies.clear()
+    H2, pid2 = setup(c, "doc4@example.test")
+    assert c.post(f"/api/projects/{pid2}/analyze", headers=H2, json={"document_id": did}).status_code == 404
+
+
+def test_upload_size_limit_only_on_document_path(agent_client):
+    c = agent_client
+    H, pid = setup(c, "doc5@example.test")
+    big = b"\x89PNG\r\n\x1a\n" + b"0" * (11 * 1024 * 1024)
+    assert c.post(f"/api/projects/{pid}/documents", headers={**H, "Content-Type": "application/octet-stream"},
+                  content=big).status_code == 413
+    assert c.post("/api/auth/login", content=b"x" * (300 * 1024),
+                  headers={"Content-Type": "application/json"}).status_code == 413

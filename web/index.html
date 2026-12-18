@@ -90,8 +90,10 @@
             </div>
           </div>
           <div class="tab" data-panel="file" hidden>
-            <input id="rev-file" type="file" accept="application/json,.json" aria-label="수정 도안 JSON 파일">
-            <button class="primary" id="run-file" type="button">영향 분석하기</button>
+            <input id="rev-file" type="file" accept="application/json,.json,image/png,image/jpeg,image/webp,application/pdf" aria-label="수정 도안 파일 (이미지, PDF, JSON)">
+            <button class="primary" id="run-file" type="button">도안 읽고 분석하기</button>
+            <p class="meta file-hint">도안 사진·PDF(10MB 이하) 또는 JSON. 글로 된 단별 지시가 있는 평면 대바늘 도안만 읽고, 기호 차트·코바늘 도안은 보류합니다.</p>
+            <div id="doc-preview" class="parsed" hidden></div>
           </div>
           <p class="error" id="intake-error" role="alert"></p>
         </section>

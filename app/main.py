@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import logging
+import re
 import uuid
 from urllib.parse import urlparse
 
@@ -19,6 +20,14 @@ from .db import DB
 from .security.crypto import Crypto, Keyring
 
 log = logging.getLogger("loopback")
+
+# 도안 문서 업로드 경로만 큰 본문(10MB)을 허용한다. 나머지는 256KB.
+UPLOAD_PATH = re.compile(r"^/api/projects/[0-9a-f-]{36}/documents$")
+UPLOAD_LIMIT = 10 * 1024 * 1024 + 4096
+
+
+def body_limit_for(path: str, default: int) -> int:
+    return UPLOAD_LIMIT if UPLOAD_PATH.match(path) else default
 
 CSP = ("default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; "
        "connect-src 'self'; font-src 'self'; manifest-src 'self'; worker-src 'self'; "
@@ -43,7 +52,7 @@ def create_app(settings: Settings = default_settings, db: DB | None = None, cryp
     async def security_layer(request: Request, call_next):
         request.state.rid = uuid.uuid4().hex[:12]
         length = request.headers.get("content-length")
-        if length and (not length.isdigit() or int(length) > settings.max_body_bytes):
+        if length and (not length.isdigit() or int(length) > body_limit_for(request.url.path, settings.max_body_bytes)):
             return _err(413, request)
         if request.method not in ("GET", "HEAD", "OPTIONS"):
             origin = request.headers.get("origin")
@@ -120,7 +129,7 @@ class BodyLimit:
                 return
             body = msg.get("body", b"")
             size += len(body)
-            if size > self.limit:
+            if size > body_limit_for(scope.get("path", ""), self.limit):
                 return await JSONResponse({"error": GENERIC[413]}, status_code=413)(scope, receive, send)
             chunks.append(body)
             more = msg.get("more_body", False)

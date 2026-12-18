@@ -155,5 +155,48 @@
     "approval": "approve",
     "current_pattern": "samples/pattern_v1.0.json",
     "worklog": "samples/worklog_M_126.json"
+  },
+  {
+    "id": "10_document_image_arrives",
+    "title": "정정본이 도안 이미지(PNG)로 도착 → 읽기·검산 통과 → 개입 → 승인",
+    "expect": "intervene / adopted",
+    "approval": "approve",
+    "event": {
+      "kind": "pattern_document",
+      "file": "samples/docs/pattern_v1.1.png",
+      "dry_run_draft": "samples/docs/pattern_v1.1.expected.json",
+      "source": "디자이너 메일 첨부 (도안 이미지)",
+      "received_at": "2026-12-19T10:30:00+0900"
+    },
+    "current_pattern": "samples/pattern_v1.0.json",
+    "worklog": "samples/worklog_M_126.json"
+  },
+  {
+    "id": "11_document_count_mismatch_hold",
+    "title": "도안 이미지 속 '남는 코 수' 표기가 지시와 안 맞음 → 보류",
+    "expect": "hold / EXTRACTION_UNCERTAIN",
+    "event": {
+      "kind": "pattern_document",
+      "file": "samples/docs/pattern_v1.1_badcount.png",
+      "dry_run_draft": "samples/docs/pattern_v1.1_badcount.expected.json",
+      "source": "디자이너 인스타그램 게시물 (도안 사진)",
+      "received_at": "2026-12-19T11:00:00+0900"
+    },
+    "current_pattern": "samples/pattern_v1.0.json",
+    "worklog": "samples/worklog_M_126.json"
+  },
+  {
+    "id": "12_unsupported_chart_hold",
+    "title": "기호 차트(코바늘 모티브) 이미지가 도착 → 지원 범위 밖으로 보류",
+    "expect": "hold / UNSUPPORTED_DOCUMENT",
+    "current_pattern": "samples/pattern_v1.0.json",
+    "worklog": "samples/worklog_M_126.json",
+    "event": {
+      "kind": "pattern_document",
+      "file": "samples/docs/chart_unsupported.png",
+      "dry_run_draft": "samples/docs/chart_unsupported.expected.json",
+      "source": "사용자가 저장해 둔 도안 사진",
+      "received_at": "2026-12-19T12:00:00+0900"
+    }
   }
 ]
