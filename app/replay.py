@@ -81,6 +81,11 @@ def is_quota_error(e: Exception) -> bool:
     return "RateLimit" in text or "RESOURCE_EXHAUSTED" in text or " 429" in text
 
 
+def is_busy_error(e: Exception) -> bool:
+    text = f"{type(e).__name__} {e}"
+    return "503" in text or "UNAVAILABLE" in text or "overloaded" in text.lower()
+
+
 def collect_records(runs_root: Path) -> dict[str, tuple[Path, dict]]:
     """runs/ 아래 모든 실행 폴더에서, 시나리오마다 실제 LLM 으로 끝까지 돈 가장 최근 기록을 고른다."""
     best: dict[str, tuple[Path, dict]] = {}
@@ -153,18 +158,30 @@ def main(argv: list[str] | None = None) -> int:
             print(f"  준비 실패: {type(e).__name__}: {str(e)[:200]}", flush=True)
             rows.append((s["id"], s["expect"], "ERROR", "-", "-", "-"))
             continue
-        model, model_name = model_factory()
         approval = interactive_approval if args.interactive else scenario_approval(s)
         print(f"▶ {s['id']} {s['title']}", flush=True)
-        try:
-            rec = run_case(case, model=model, model_name=model_name, approval_fn=approval, scenario_id=s["id"])
-        except Exception as e:  # noqa: BLE001 — 한 시나리오 실패가 전체를 멈추지 않게
+        rec, err = None, None
+        for attempt in range(2):  # 분당 한도(429)·일시 과부하(503)는 1분 쉬고 한 번만 다시 시도
+            if attempt:
+                print(f"  {type(err).__name__} — 65초 쉬고 다시 시도합니다 (분당 한도·일시 과부하일 수 있음)", flush=True)
+                time.sleep(65)
+                case = load_case(ROOT, s, extractor)
+            model, model_name = model_factory()
+            try:
+                rec = run_case(case, model=model, model_name=model_name, approval_fn=approval, scenario_id=s["id"])
+                break
+            except Exception as e:  # noqa: BLE001 — 한 시나리오 실패가 전체를 멈추지 않게
+                err = e
+                if not (is_quota_error(e) or is_busy_error(e)):
+                    break
+        if rec is None:
+            e = err
             print(f"  실패: {type(e).__name__}: {str(e)[:200]}", flush=True)
             rows.append((s["id"], s["expect"], "ERROR", "-", "-", "-"))
             quota_fail = quota_fail + 1 if is_quota_error(e) else 0
             if quota_fail >= 2:
                 left = [x["id"].split("_")[0] for x in scenarios[i + 1:]]
-                print("\n사용량 한도에 연속 2번 걸려 멈춥니다. 하루 한도는 미국 태평양 시간 자정(한국 오후 5시)에 풀립니다.")
+                print("\n1분 쉬고 다시 해도 한도에 연속 2번 걸려 멈춥니다. 하루 한도라면 미국 태평양 시간 자정(한국 오후 5시)에 풀립니다.")
                 print("이어서 실행: python -m app.replay --pause 20 --skip-done"
                       + (f"   (남은 시나리오: {' '.join(left)})" if left else ""))
                 break

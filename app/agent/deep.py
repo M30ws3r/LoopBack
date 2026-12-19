@@ -82,7 +82,7 @@ def get_model(name: str | None = None):
     from langchain.chat_models import init_chat_model
 
     # 무료 등급 분당 호출 제한(429)에 걸리면 기다렸다 재시도
-    return init_chat_model(name, temperature=0, max_retries=6), name
+    return init_chat_model(name, temperature=0, max_retries=int(os.getenv("LOOPBACK_LLM_RETRIES", "2"))), name
 
 
 def build_agent(case: Case, model):

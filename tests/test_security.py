@@ -53,7 +53,10 @@ def test_db_holds_no_plaintext_pii(client):
     client.post("/api/demo/load", headers={"X-CSRF-Token": csrf})
     db = client.app.state.db
     dump = json.dumps([dict(r) for t in ("users", "projects") for r in db.all(f"SELECT * FROM {t}")], ensure_ascii=False)
-    assert "secret.person" not in dump and "홍길동" not in dump and "봄결" not in dump and "126" not in dump
+    assert "secret.person" not in dump and "홍길동" not in dump and "봄결" not in dump and '"progress"' not in dump
+    # 작업 진행 단수(126)가 평문 숫자로 남지 않았는지. 암호문(base64)·시각 속에 우연히 섞인 '126' 은 제외한다.
+    import re
+    assert not re.search(r"(?<![0-9A-Za-z_\-])126(?![0-9A-Za-z_\-])", dump)
 
 
 # A07 인증 실패 ------------------------------------------------------------

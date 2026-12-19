@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import base64
 import hashlib
+import os
 import logging
 import json
 import re
@@ -241,7 +242,7 @@ def extract_document(data: bytes, filename: str, model_name: str, current: Patte
     try:
         from langchain.chat_models import init_chat_model
 
-        llm = init_chat_model(model_name, temperature=0, max_retries=6).with_structured_output(PatternDraft)
+        llm = init_chat_model(model_name, temperature=0, max_retries=int(os.getenv("LOOPBACK_LLM_RETRIES", "2"))).with_structured_output(PatternDraft)
         draft = llm.invoke([("system", EXTRACT_PROMPT), {"role": "user", "content": _content(data, mime)}])
     except Exception as e:  # noqa: BLE001
         # 자세한 원인(한도 초과 등)은 서버 로그에만 남기고, 화면에는 일반 문구만 보낸다.
