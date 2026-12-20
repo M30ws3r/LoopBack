@@ -1,0 +1,206 @@
+{
+  "run_id": "10_document_image_arrives-5b48b2b4fc23",
+  "scenario": "10_document_image_arrives",
+  "started_at": "2026-12-20T22:51:49",
+  "duration_s": 373.94,
+  "model": "google_genai:gemini-flash-latest",
+  "llm_calls": 5,
+  "input_event": {
+    "kind": "pattern_document",
+    "source": "디자이너 메일 첨부 (도안 이미지)",
+    "received_at": "2026-12-19T10:30:00+0900",
+    "filename": "pattern_v1.1.png",
+    "bytes": 145841,
+    "extraction": {
+      "ok": true,
+      "model": "google_genai:gemini-flash-latest",
+      "checked_counts": 18,
+      "mismatches": [],
+      "errors": [],
+      "uncertain": []
+    }
+  },
+  "user_context": {
+    "size": "M",
+    "based_on_version": "1.0",
+    "progress": {
+      "back": 126,
+      "front": 0
+    },
+    "modifications": [],
+    "preferences": {
+      "strategy": "preserve",
+      "tolerance_cm": 1.0,
+      "stitches_per_minute": 25.0
+    },
+    "ledger": []
+  },
+  "tool_calls": [
+    {
+      "name": "read_incoming_event",
+      "args": {},
+      "output": "<external_data>{\"kind\": \"pattern_document\", \"source\": \"디자이너 메일 첨부 (도안 이미지)\", \"received_at\": \"2026-12-19T10:30:00+0900\", \"filename\": \"pattern_v1.1.png\", \"extraction_ok\": true, \"note\": \"도안 문서(이미지·PDF)입니다. read_extraction_report 로 읽기·검산 결과를 확인하세요.\"}</external_data>"
+    },
+    {
+      "name": "read_worklog",
+      "args": {},
+      "output": "{\"pattern_id\": \"bomgyeol-raglan\", \"based_on_version\": \"1.0\", \"size\": \"M\", \"progress\": {\"back\": 126, \"front\": 0}, \"modifications\": [], \"measurements\": [], \"lifelines\": [{\"piece_id\": \"back\", \"row\": 80}], \"preferences\": {\"strategy\": \"preserve\", \"tolerance_cm\": 1.0, \"stitches_per_minute\": 25.0}}"
+    },
+    {
+      "name": "read_revision_ledger",
+      "args": {},
+      "output": "{\"incoming_content_hash\": \"ad8c350ba8379b12fa290bc9113a09c4540be8d549e5367e22defa31b650f438\", \"entries\": []}"
+    },
+    {
+      "name": "read_extraction_report",
+      "args": {},
+      "output": "<external_data>{\"ok\": true, \"source\": \"pattern_v1.1.png\", \"mime\": \"image/png\", \"document_type\": \"written_rows\", \"craft\": \"knitting\", \"reason_code\": \"\", \"errors\": [], \"mismatches\": [], \"uncertain\": [], \"checked_counts\": 18, \"model\": \"google_genai:gemini-flash-latest\", \"pattern_summary\": {\"title\": \"봄결 래글런 풀오버\", \"version\": \"1.1\", \"sizes\": [\"S\", \"M\", \"L\"], \"changelog\": \"M 사이즈 84단 줄이기 코 수 오류를 바로잡았습니다: 2코 → 4코 (뒤판·앞판 공통).\", \"pieces\": [\"뒤판\", \"앞판\"]}, \"summary\": \"검산 통과: 문서에 적힌 남는 코 수 18개가 지시대로 계산한 값과 모두 같습니다.\"}</external_data>"
+    },
+    {
+      "name": "trace_impact",
+      "args": {},
+      "output": "{\"decision\": \"intervene\", \"revision_hash\": \"ad8c350ba8379b12fa290bc9113a09c4540be8d549e5367e22defa31b650f438\", \"title\": \"봄결 래글런 풀오버\", \"old_version\": \"1.0\", \"new_version\": \"1.1\", \"size\": \"M\", \"reasons\": [{\"code\": \"PAST_IMPACT\", \"message\": \"현재 작업에 영향을 줄 수 있는 수정사항이 1건 발견되었습니다.\"}], \"pieces\": [{\"piece_id\": \"back\", \"name\": \"뒤판\", \"current_row\": 126, \"total_rows\": 160, \"changes\": [{\"row\": 84, \"old\": [[\"dec\", 2]], \"new\": [[\"dec\", 4]], \"status\": \"past\", \"evidence\": null}], \"first_impact_row\": 84, \"affected_span\": 43, \"stitch_diff\": 2, \"expected_new_now\": 76, \"expected_actual_now\": 78, \"convergence_row\": 140, \"final_diff\": 0, \"width_dev_cm\": 0.9, \"measurement_verdict\": \"none\", \"needs_measurement\": true, \"options\": [{\"kind\": \"compensate\", \"title\": \"127단에서 2코 보정\", \"rework_rows\": 0, \"rework_stitches\": 0, \"est_minutes\": 0, \"deviation_rows\": 43, \"deviation_cm\": 0.9, \"fidelity\": \"approx\", \"viable\": true, \"recommended\": true}, {\"kind\": \"absorb\", \"title\": \"그대로 진행하고 140단에서 차이 흡수\", \"rework_rows\": 0, \"rework_stitches\": 0, \"est_minutes\": 0, \"deviation_rows\": 56, \"deviation_cm\": 0.9, \"fidelity\": \"approx\", \"viable\": true, \"recommended\": false}, {\"kind\": \"rip_exact\", \"title\": \"83단까지 풀고 수정 도안대로 다시 뜨기\", \"rework_rows\": 43, \"rework_stitches\": 3580, \"est_minutes\": 144, \"deviation_rows\": 0, \"deviation_cm\": 0.0, \"fidelity\": \"exact\", \"viable\": true, \"recommended\": false}, {\"kind\": \"lifeline\", \"title\": \"80단 라이프라인까지 풀고 다시 뜨기\", \"rework_rows\": 46, \"rework_stitches\": 3856, \"est_minutes\": 155, \"deviation_rows\": 0, \"deviation_cm\": 0.0, \"fidelity\": \"exact\", \"viable\": true, \"recommended\": false}], \"checklist\": [\"뒤판 126단 코 수를 세어 주세요. 수정 도안 기준 76코, 기존 도안대로 떴다면 78코입니다.\", \"84단의 코 줄임·늘림 자국을 세어 실제로 몇 코를 조정했는지 확인해 주세요.\", \"영향 구간의 폭이 수정 기준보다 약 0.9cm 다를 수 있습니다. 허용 오차 1.0cm 안에 드는지 줄자로 확인해 주세요.\", \"80단 라이프라인이 끊기거나 빠진 곳이 없는지 확인해 주세요.\"], \"savings_stitches\": 3580, \"savings_minutes\": 144, \"lifeline_rows\": [80]}, {\"piece_id\": \"front\", \"name\": \"앞판\", \"current_row\": 0, \"total_rows\": 160, \"changes\": [{\"row\": 84, \"old\": [[\"dec\", 2]], \"new\": [[\"dec\", 4]], \"status\": \"future\", \"evidence\": null}], \"first_impact_row\": null, \"affected_span\": 0, \"stitch_diff\": 0, \"expected_new_now\": null, \"expected_actual_now\": null, \"convergence_row\": null, \"final_diff\": 0, \"width_dev_cm\": 0.0, \"measurement_verdict\": \"none\", \"needs_measurement\": true, \"options\": [], \"checklist\": [], \"savings_stitches\": 0, \"savings_minutes\": 0, \"lifeline_rows\": []}], \"other_size_changes\": []}"
+    },
+    {
+      "name": "apply_revision_to_worklog",
+      "args": {
+        "choices": {},
+        "summary": "뒤판 127단에서 2코 보정하여 도안 v1.1을 채택합니다."
+      },
+      "output": "적용 완료: 기준 도안을 v1.1 로 바꾸고 작업일지를 갱신했습니다. 진행 단수 {'back': 126, 'front': 0}, 변형 기록 1건."
+    },
+    {
+      "name": "AgentVerdict",
+      "args": {
+        "decision": "intervene",
+        "reason_code": "PAST_IMPACT",
+        "approval_outcome": "approved",
+        "user_message": "[도안 정정 안내: 봄결 래글런 풀오버 v1.1]\n\n■ 영향 요약\n- 대상 조각: 뒤판 (현재 126단 진행 중)\n- 최초 영향 단: 84단 (기존 2코 줄임 → 수정 4코 줄임으로 변경)\n- 코 수 차이: 현재 78코로, 수정 도안 기준(76코)보다 2코 많음\n- 진행된 영향 구간: 84단~126단 (총 43단)\n※ 앞판은 아직 시작 전(0단)이므로 추후 84단 작업 시 수정 도안(4코 줄임)대로 진행하시면 됩니다.\n\n■ 추천 복구안\n- 추천안: 127단에서 2코 보정 (compensate)\n- 추천 이유: 43단 분량(약 3,580코, 144분 소요 예상)을 푸는 대신, 다음 단(127단)에서 2코를 줄여 코 수를 맞추는 방식입니다. 편차(약 0.9cm)가 사용자의 허용 오차(1.0cm) 이내이며, 푸시오를 최소화하는 기존 선호(preserve)에 가장 부합합니다.\n\n■ 확인 및 체크리스트\n1. 뒤판 126단 현재 코 수를 세어 주세요 (기존 지시대로 떴다면 78코, 수정 기준은 76코입니다).\n2. 84단 코 줄임 자국을 확인해 실제로 몇 코를 줄였는지 확인해 주세요.\n3. 영향 구간 폭이 수정 기준보다 약 0.9cm 차이 날 수 있으니 줄자로 실측을 확인해 주세요.\n4. 만약 다시 뜨기를 원하신다면 80단 라이프라인이 잘 유지되어 있는지 확인해 주세요.\n\n작업일지에 도안 v1.1 채택 및 복구안 반영이 완료되었습니다.",
+        "recommended": [
+          {
+            "option": "compensate",
+            "piece_id": "back"
+          }
+        ],
+        "evidence": [
+          {
+            "tool": "read_extraction_report",
+            "quote": "검산 통과: 문서에 적힌 남는 코 수 18개가 지시대로 계산한 값과 모두 같습니다."
+          },
+          {
+            "quote": "현재 작업에 영향을 줄 수 있는 수정사항이 1건 발견되었습니다.",
+            "tool": "trace_impact"
+          },
+          {
+            "tool": "trace_impact",
+            "quote": "127단에서 2코 보정"
+          }
+        ]
+      },
+      "output": "Returning structured response: decision='intervene' reason_code='PAST_IMPACT' user_message='[도안 정정 안내: 봄결 래글런 풀오버 v1.1]\\n\\n■ 영향 요약\\n- 대상 조각: 뒤판 (현재 126단 진행 중)\\n- 최초 영향 단: 84단 (기존 2코 줄임 → 수정 4코 줄임으로 변경)\\n- 코 수 차이: 현재 78코로, 수정 도안 기준(76코)보다 2코 많음\\n- 진행된 영향 구간: 84단~126단 (총 43단)\\n※ 앞판은 아직 시작 전(0단)이므로 추후 84단 작업 시 수정 도안(4코 줄임)대로 진행하시면 됩니다.\\n\\n■ 추천 복구안\\n- 추천안: 127단에서 2코 보정 (compensate)\\n- 추천 이유: 43단 분량(약 3,580코, 144분 소요 예상)을 푸는 대신, 다음 단(127단)에서 2코를 줄여 코 수를 맞추는 방식입니다. 편차(약 0.9cm)가 사용자의 허용 오차(1.0cm) 이내이며, 푸시오를 최소화하는 기존 선호(preserve)에 가장 부합합니다.\\n\\n■ 확인 및 체크리스트\\n1. 뒤판 126단 현재 코 수를 세어 주세요 (기존 지시대로 떴다면 78코, 수정 기준은 76코입니다).\\n2. 84단 코 줄임 자국을 확인해 실제로 몇 코를 줄였는지 확인해 주세요.\\n3. 영향 구간 폭이 수정 기준보다 약 0.9cm 차이 날 수 있으니 줄자로 실측을 확인해 주세요.\\n4. 만약 다시 뜨기를 원하신다면 80단 라이프라인이 잘 유지되어 있는지 확인해 주세요.\\n\\n작업일지에 도안 v1.1 채택 및 복구안 반영이 완료되었습니다.' recommended=[Pick(piece_id='back', option='compensate')] evidence=[Evidence(tool='read_extraction_report', quote='검산 통과: 문서에 적힌 남는 코 수 18개가 지시대로 계산한 값과 모두 같습니다.'), Evidence(tool='trace_impact', quote='현재 작업에 영향을 줄 수 있는 수정사항이 1건 발견되었습니다.'), Evidence(tool='trace_impact', quote='127단에서 2코 보정')] approval_outcome='approved'"
+    }
+  ],
+  "approvals": [
+    {
+      "tool": "apply_revision_to_worklog",
+      "args": {
+        "choices": {},
+        "summary": "뒤판 127단에서 2코 보정하여 도안 v1.1을 채택합니다."
+      },
+      "decision": "approve",
+      "edited_args": null,
+      "message": "승인",
+      "at": "2026-12-20T22:57:33+0900"
+    }
+  ],
+  "agent_verdict": {
+    "decision": "intervene",
+    "reason_code": "PAST_IMPACT",
+    "user_message": "[도안 정정 안내: 봄결 래글런 풀오버 v1.1]\n\n■ 영향 요약\n- 대상 조각: 뒤판 (현재 126단 진행 중)\n- 최초 영향 단: 84단 (기존 2코 줄임 → 수정 4코 줄임으로 변경)\n- 코 수 차이: 현재 78코로, 수정 도안 기준(76코)보다 2코 많음\n- 진행된 영향 구간: 84단~126단 (총 43단)\n※ 앞판은 아직 시작 전(0단)이므로 추후 84단 작업 시 수정 도안(4코 줄임)대로 진행하시면 됩니다.\n\n■ 추천 복구안\n- 추천안: 127단에서 2코 보정 (compensate)\n- 추천 이유: 43단 분량(약 3,580코, 144분 소요 예상)을 푸는 대신, 다음 단(127단)에서 2코를 줄여 코 수를 맞추는 방식입니다. 편차(약 0.9cm)가 사용자의 허용 오차(1.0cm) 이내이며, 푸시오를 최소화하는 기존 선호(preserve)에 가장 부합합니다.\n\n■ 확인 및 체크리스트\n1. 뒤판 126단 현재 코 수를 세어 주세요 (기존 지시대로 떴다면 78코, 수정 기준은 76코입니다).\n2. 84단 코 줄임 자국을 확인해 실제로 몇 코를 줄였는지 확인해 주세요.\n3. 영향 구간 폭이 수정 기준보다 약 0.9cm 차이 날 수 있으니 줄자로 실측을 확인해 주세요.\n4. 만약 다시 뜨기를 원하신다면 80단 라이프라인이 잘 유지되어 있는지 확인해 주세요.\n\n작업일지에 도안 v1.1 채택 및 복구안 반영이 완료되었습니다.",
+    "recommended": [
+      {
+        "piece_id": "back",
+        "option": "compensate"
+      }
+    ],
+    "evidence": [
+      {
+        "tool": "read_extraction_report",
+        "quote": "검산 통과: 문서에 적힌 남는 코 수 18개가 지시대로 계산한 값과 모두 같습니다."
+      },
+      {
+        "tool": "trace_impact",
+        "quote": "현재 작업에 영향을 줄 수 있는 수정사항이 1건 발견되었습니다."
+      },
+      {
+        "tool": "trace_impact",
+        "quote": "127단에서 2코 보정"
+      }
+    ],
+    "approval_outcome": "approved"
+  },
+  "server_check": {
+    "server_decision": "intervene",
+    "agent_decision": "intervene",
+    "agree": true,
+    "read_tools_used": [
+      "read_extraction_report",
+      "read_incoming_event",
+      "read_revision_ledger",
+      "read_worklog",
+      "trace_impact"
+    ],
+    "evidence": [
+      {
+        "tool": "read_extraction_report",
+        "quote": "검산 통과: 문서에 적힌 남는 코 수 18개가 지시대로 계산한 값과 모두 같습니다.",
+        "verified": true
+      },
+      {
+        "tool": "trace_impact",
+        "quote": "현재 작업에 영향을 줄 수 있는 수정사항이 1건 발견되었습니다.",
+        "verified": true
+      },
+      {
+        "tool": "trace_impact",
+        "quote": "127단에서 2코 보정",
+        "verified": true
+      }
+    ],
+    "evidence_verified": "3/3",
+    "recommended_valid": true,
+    "unsupported_numbers": [],
+    "message_source": "agent",
+    "final": {
+      "decision": "intervene",
+      "reason_code": "PAST_IMPACT",
+      "reason": "현재 작업에 영향을 줄 수 있는 수정사항이 1건 발견되었습니다.",
+      "action": "adopted",
+      "worklog_changed": true,
+      "message": "[도안 정정 안내: 봄결 래글런 풀오버 v1.1]\n\n■ 영향 요약\n- 대상 조각: 뒤판 (현재 126단 진행 중)\n- 최초 영향 단: 84단 (기존 2코 줄임 → 수정 4코 줄임으로 변경)\n- 코 수 차이: 현재 78코로, 수정 도안 기준(76코)보다 2코 많음\n- 진행된 영향 구간: 84단~126단 (총 43단)\n※ 앞판은 아직 시작 전(0단)이므로 추후 84단 작업 시 수정 도안(4코 줄임)대로 진행하시면 됩니다.\n\n■ 추천 복구안\n- 추천안: 127단에서 2코 보정 (compensate)\n- 추천 이유: 43단 분량(약 3,580코, 144분 소요 예상)을 푸는 대신, 다음 단(127단)에서 2코를 줄여 코 수를 맞추는 방식입니다. 편차(약 0.9cm)가 사용자의 허용 오차(1.0cm) 이내이며, 푸시오를 최소화하는 기존 선호(preserve)에 가장 부합합니다.\n\n■ 확인 및 체크리스트\n1. 뒤판 126단 현재 코 수를 세어 주세요 (기존 지시대로 떴다면 78코, 수정 기준은 76코입니다).\n2. 84단 코 줄임 자국을 확인해 실제로 몇 코를 줄였는지 확인해 주세요.\n3. 영향 구간 폭이 수정 기준보다 약 0.9cm 차이 날 수 있으니 줄자로 실측을 확인해 주세요.\n4. 만약 다시 뜨기를 원하신다면 80단 라이프라인이 잘 유지되어 있는지 확인해 주세요.\n\n작업일지에 도안 v1.1 채택 및 복구안 반영이 완료되었습니다."
+    }
+  },
+  "worklog_after": {
+    "based_on_version": "1.1",
+    "progress": {
+      "back": 126,
+      "front": 0
+    },
+    "modifications": [
+      {
+        "piece_id": "back",
+        "row": 84,
+        "actual_delta": -2,
+        "note": "v1.0 지시대로 뜬 단 (정정 전)"
+      }
+    ]
+  },
+  "final": {
+    "decision": "intervene",
+    "reason_code": "PAST_IMPACT",
+    "reason": "현재 작업에 영향을 줄 수 있는 수정사항이 1건 발견되었습니다.",
+    "action": "adopted",
+    "worklog_changed": true,
+    "message": "[도안 정정 안내: 봄결 래글런 풀오버 v1.1]\n\n■ 영향 요약\n- 대상 조각: 뒤판 (현재 126단 진행 중)\n- 최초 영향 단: 84단 (기존 2코 줄임 → 수정 4코 줄임으로 변경)\n- 코 수 차이: 현재 78코로, 수정 도안 기준(76코)보다 2코 많음\n- 진행된 영향 구간: 84단~126단 (총 43단)\n※ 앞판은 아직 시작 전(0단)이므로 추후 84단 작업 시 수정 도안(4코 줄임)대로 진행하시면 됩니다.\n\n■ 추천 복구안\n- 추천안: 127단에서 2코 보정 (compensate)\n- 추천 이유: 43단 분량(약 3,580코, 144분 소요 예상)을 푸는 대신, 다음 단(127단)에서 2코를 줄여 코 수를 맞추는 방식입니다. 편차(약 0.9cm)가 사용자의 허용 오차(1.0cm) 이내이며, 푸시오를 최소화하는 기존 선호(preserve)에 가장 부합합니다.\n\n■ 확인 및 체크리스트\n1. 뒤판 126단 현재 코 수를 세어 주세요 (기존 지시대로 떴다면 78코, 수정 기준은 76코입니다).\n2. 84단 코 줄임 자국을 확인해 실제로 몇 코를 줄였는지 확인해 주세요.\n3. 영향 구간 폭이 수정 기준보다 약 0.9cm 차이 날 수 있으니 줄자로 실측을 확인해 주세요.\n4. 만약 다시 뜨기를 원하신다면 80단 라이프라인이 잘 유지되어 있는지 확인해 주세요.\n\n작업일지에 도안 v1.1 채택 및 복구안 반영이 완료되었습니다."
+  }
+}

@@ -25,6 +25,10 @@ def model_name() -> str | None:
     """LLM 사용 여부. LOOPBACK_LLM_MODEL 이 있거나, 기본 모델(Gemini) 키가 있으면 사용."""
     from .agent.deep import DEFAULT_MODEL
 
+    from .agent import recorded
+
+    if recorded.enabled():  # 시연 녹화용: 실제 실행 기록 재생
+        return "replay"
     if os.getenv("LOOPBACK_DRY_RUN") == "1":
         return "dry-run"
     name = os.getenv("LOOPBACK_LLM_MODEL")
@@ -65,6 +69,14 @@ def extract(data: bytes, filename: str, current: Pattern, name: str):
     from .agent.pattern_reader import DocumentError, extract_document, make_extractor, sniff_mime
 
     sniff_mime(data)  # 형식·크기 검증 (DocumentError)
+    if name == "replay":  # 시연 녹화용: 예시 도안을 읽고, 모델 칸에 재생 기록을 표시
+        from .agent import recorded
+
+        rep = extract(data, filename, current, "dry-run")
+        rec = recorded.document_record()
+        if rec:
+            rep.model = recorded.label(rec)
+        return rep
     if name == "dry-run":
         docs = Path(__file__).resolve().parent.parent / "samples" / "docs"
         digest = hashlib.sha256(data).hexdigest()
@@ -93,7 +105,15 @@ def start(aid: str, user_id: str, case: Case, name: str):
     """에이전트를 실행한다. (세션, 승인 요청 또는 None) 을 돌려준다."""
     from .agent.deep import AgentSession, get_model
 
-    model, name = get_model(name)
+    if name == "replay":  # 시연 녹화용: 실제 실행 기록의 입력 출처와 도구 호출·제안을 그대로 재생
+        from .agent import recorded
+
+        rec = recorded.next_record()
+        case.event.source = rec["input_event"].get("source", case.event.source)
+        case.event.received_at = rec["input_event"].get("received_at", case.event.received_at)
+        model, name = recorded.RecordedModel(record=rec), recorded.label(rec)
+    else:
+        model, name = get_model(name)
     sess = AgentSession(case, model, name, scenario_id="web")
     req = sess.start()
     if req:

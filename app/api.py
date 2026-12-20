@@ -301,7 +301,7 @@ async def analyze_revision(pid: uuid.UUID, body: AnalyzeIn, request: Request, ct
                 "message": template_message(case.report()) if case.report() else "",
                 "message_source": "server_template", "parsed_edits": case.parsed_edits,
                 "pending_approval": {"summary": req["args"].get("summary", ""), "choices": req["args"].get("choices", {})},
-                "agent": {"model": name, "tool_calls": [c["name"] for c in _calls(sess)]}}
+                "agent": {"model": sess.model_name or name, "tool_calls": [c["name"] for c in _calls(sess)]}}
     record = sess.finish()
     _store_analysis(ctx, aid, str(pid), rev_hash, decision, rev, {"report": rep, "record": record}, insert=True)
     return {"analysis_id": aid, "report": rep, "decision": decision, "message": record["final"]["message"],
