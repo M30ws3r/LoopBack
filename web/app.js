@@ -204,7 +204,7 @@ async function runFile(button) {
 function renderDocument(data, name) {
   const box = $("#doc-preview");
   const ex = data.extraction;
-  const kids = [el("p", {}, el("b", { text: data.ok ? "검산 통과" : "확인 필요" }), ` — ${data.summary}`)];
+  const kids = [el("p", {}, el("b", { text: data.ok ? "도안을 읽었어요" : "확인이 필요해요" }), ` — ${data.summary}`)];
   if (ex.pattern) {
     const p = ex.pattern;
     kids.push(el("p", { class: "meta", text: `${p.title} v${p.version}, 사이즈 ${p.sizes.join(" / ")}${p.changelog ? `, 정오표: ${p.changelog}` : ""}` }));
