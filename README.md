@@ -24,7 +24,7 @@ Personal agent that tells knitters what a pattern correction means for the rows 
 
 ---
 
-## 무엇이 다른가
+## 기존 제품 및 특허들로부터의 차별성
 
 | | 기존 도안 앱·특허 | LoopBack |
 |---|---|---|
@@ -44,7 +44,7 @@ Personal agent that tells knitters what a pattern correction means for the rows 
 
 예제 도안 "봄결 래글런 풀오버"와 [도안 시트](samples/docs/pattern_v1.1.png)는 이 프로젝트를 위해 만든 가상 도안입니다.
 
-## 어떻게 동작하나
+## 동작 방식
 
 ```mermaid
 flowchart LR
